@@ -14,12 +14,14 @@ return new class extends Migration
 
             $table->foreignIdFor(Profile::class)->constrained()->cascadeOnDelete();
             $table->foreignId('parent_id')->nullable()->constrained('posts')->cascadeOnDelete();
-            $table->text('content');
+            $table->foreignId('repost_of_id')->nullable()->constrained('posts')->cascadeOnDelete();
+            $table->text('content')->nullable();
 
             $table->timestamps();
 
             $table->index('parent_id');
             $table->index(['profile_id', 'created_at']);
+            $table->unique(['profile_id', 'repost_of_id']);
         });
     }
 

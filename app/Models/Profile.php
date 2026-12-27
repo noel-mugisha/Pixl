@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Exceptions\FollowingBehaviorException;
 use Illuminate\Database\Eloquent\Attributes\Guarded;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -52,5 +53,29 @@ class Profile extends Model
             'follower_profile_id',
             'following_profile_id'
         )->withTimestamps();
+    }
+
+    public function follow(Profile $following): void
+    {
+        if ($following->id === $this->id) {
+            throw new FollowingBehaviorException('A profile cannot follow itself');
+        }
+
+        $this->following()->syncWithoutDetaching($following->id);
+    }
+
+    public function unfollow(Profile $following): bool
+    {
+        return $this->following()->detach($following->id) > 0;
+    }
+
+    public function like(Post $post): Like
+    {
+        return $this->likes()->firstOrCreate(['post_id' => $post->id]);
+    }
+
+    public function unlike(Post $post): bool
+    {
+        return $this->likes()->where('post_id', $post->id)->delete() > 0;
     }
 }

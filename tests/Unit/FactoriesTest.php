@@ -1,5 +1,6 @@
 <?php
 
+use App\Exceptions\FollowingBehaviorException;
 use App\Models\Follow;
 use App\Models\Like;
 use App\Models\Post;
@@ -137,4 +138,145 @@ it('sets pivot timestamps when either follow relationship attaches profiles', fu
         ->and($followingPivot->updated_at)->not->toBeNull()
         ->and($followersPivot->created_at)->not->toBeNull()
         ->and($followersPivot->updated_at)->not->toBeNull();
+});
+
+it('creates a repost of an existing post', function () {
+    $originalPost = Post::factory()->create();
+
+    $repost = Post::factory()
+        ->repost($originalPost)
+        ->create();
+
+    $this->assertModelExists($repost);
+
+    expect($repost->repost_of_id)->toBe($originalPost->id)
+        ->and($repost->content)->toBeNull()
+        ->and($repost->id)->not->toBe($originalPost->id);
+
+    $this->assertDatabaseCount('posts', 2);
+
+    $this->assertDatabaseHas('posts', [
+        'id' => $repost->id,
+        'repost_of_id' => $originalPost->id,
+        'content' => null,
+    ]);
+});
+
+it('creates a quote post with custom content', function () {
+    $originalPost = Post::factory()->create();
+    $quoteContent = 'I completely agree with this post!';
+
+    $quotePost = Post::factory()
+        ->quotePost($originalPost, $quoteContent)
+        ->create();
+
+    $this->assertModelExists($quotePost);
+
+    expect($quotePost->repost_of_id)->toBe($originalPost->id)
+        ->and($quotePost->content)->toBe($quoteContent)
+        ->and($quotePost->id)->not->toBe($originalPost->id);
+
+    $this->assertDatabaseCount('posts', 2);
+
+    $this->assertDatabaseHas('posts', [
+        'id' => $quotePost->id,
+        'repost_of_id' => $originalPost->id,
+        'content' => $quoteContent,
+    ]);
+});
+
+it('generates content when creating a quote post without custom content', function () {
+    $originalPost = Post::factory()->create();
+
+    $quotePost = Post::factory()
+        ->quotePost($originalPost)
+        ->create();
+
+    expect($quotePost->repost_of_id)->toBe($originalPost->id)
+        ->and($quotePost->content)->toBeString()
+        ->and($quotePost->content)->not->toBeEmpty();
+});
+
+it('prevents duplicate reposts', function () {
+    $profile = Profile::factory()->create();
+
+    $originalPost = Post::factory()->create();
+
+    $postFactory = Post::factory()->state([
+        'profile_id' => $profile->id,
+        'repost_of_id' => $originalPost->id,
+        'content' => null,
+    ]);
+
+    $postFactory->create();
+
+    expect(fn () => $postFactory->create())->toThrow(QueryException::class);
+
+    $this->assertDatabaseCount('posts', 2);
+
+});
+
+it('allows a profile to only repost once a specific post', function () {
+    $profile = Profile::factory()->create();
+    $originalPost = Post::factory()->create();
+
+    Post::repost($profile, $originalPost);
+    Post::repost($profile, $originalPost);
+
+    $this->assertDatabaseCount('posts', 2);
+});
+
+it('prevents a profile to follow itself', function () {
+    $profile = Profile::factory()->create();
+
+    expect(fn () => $profile->follow($profile))->toThrow(FollowingBehaviorException::class);
+    $this->assertDatabaseCount('follows', 0);
+});
+
+it('allows unfollowing a profile', function () {
+    $profile = Profile::factory()->create();
+    $profileToFollow = Profile::factory()->create();
+
+    $profile->follow($profileToFollow);
+
+    expect($profile->unfollow($profileToFollow))->toBeTrue();
+    $this->assertDatabaseCount('follows', 0);
+});
+
+it('allows a profile to like a post', function () {
+    $profile = Profile::factory()->create();
+    $post = Post::factory()->create();
+
+    $like = $profile->like($post);
+
+    $this->assertDatabaseCount('likes', 1);
+    $this->assertDatabaseHas('likes', [
+        'id' => $like->id,
+        'profile_id' => $profile->id,
+        'post_id' => $post->id,
+    ]);
+});
+
+it('allows a profile to unlike a liked post', function () {
+    $profile = Profile::factory()->create();
+    $postToLike = Post::factory()->create();
+
+    $profile->like($postToLike);
+
+    expect($profile->unlike($postToLike))->toBeTrue();
+    $this->assertDatabaseCount('likes', 0);
+});
+
+it('allows a profile to unlike a post that was not liked', function () {
+    $profile = Profile::factory()->create();
+
+    $likedPost = Post::factory()->create();
+    $profile->like($likedPost);
+
+    $unlikedPost = Post::factory()->create();
+
+    expect($profile->unlike($likedPost))->toBeTrue()
+        ->and($profile->unlike($unlikedPost))->toBeFalse();
+
+    $this->assertDatabaseCount('likes', 0);
 });
