@@ -15,10 +15,11 @@ return new class extends Migration
             $table->foreignIdFor(Profile::class)->constrained()->cascadeOnDelete();
             $table->foreignId('parent_id')->nullable()->constrained('posts')->cascadeOnDelete();
             $table->text('content');
-            $table->index('parent_id');
-            $table->index(['profile_id', 'created_at']);
 
             $table->timestamps();
+
+            $table->index('parent_id');
+            $table->index(['profile_id', 'created_at']);
         });
     }
 

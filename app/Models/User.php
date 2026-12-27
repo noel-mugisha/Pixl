@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
-#[Guarded(['email_verified_at', 'remember_token'])]
+#[Guarded(['id', 'email_verified_at', 'remember_token'])]
 class User extends Authenticatable
 {
     use HasFactory, Notifiable;
