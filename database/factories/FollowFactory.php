@@ -3,6 +3,7 @@
 namespace Database\Factories;
 
 use App\Models\Follow;
+use App\Models\Profile;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -10,15 +11,11 @@ use Illuminate\Database\Eloquent\Factories\Factory;
  */
 class FollowFactory extends Factory
 {
-    /**
-     * Define the model's default state.
-     *
-     * @return array<string, mixed>
-     */
     public function definition(): array
     {
         return [
-            //
+            'follower_profile_id' => Profile::factory(),
+            'following_profile_id' => Profile::factory(),
         ];
     }
 }

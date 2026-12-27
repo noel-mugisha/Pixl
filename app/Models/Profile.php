@@ -41,7 +41,7 @@ class Profile extends Model
             'follows',
             'following_profile_id',
             'follower_profile_id'
-        );
+        )->withTimestamps();
     }
 
     public function following(): BelongsToMany
@@ -51,6 +51,6 @@ class Profile extends Model
             'follows',
             'follower_profile_id',
             'following_profile_id'
-        );
+        )->withTimestamps();
     }
 }
