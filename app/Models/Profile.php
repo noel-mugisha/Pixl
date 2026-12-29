@@ -102,7 +102,7 @@ class Profile extends Model
     {
         return $this->topLevelPosts()
             ->withStats()
-            ->with('repostOf', fn($q) => $q->withStats())
+            ->with('repostOf', fn ($q) => $q->withStats())
             ->latest();
     }
 }
