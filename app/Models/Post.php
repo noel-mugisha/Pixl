@@ -3,10 +3,12 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Attributes\Guarded;
+use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Query\Builder;
 
 #[Guarded(['id'])]
 class Post extends Model
@@ -21,6 +23,11 @@ class Post extends Model
     public function parent(): BelongsTo
     {
         return $this->belongsTo(Post::class);
+    }
+
+    public function repostOf(): BelongsTo
+    {
+        return $this->belongsTo(Post::class, 'repost_of_id');
     }
 
     public function replies(): HasMany
@@ -72,5 +79,14 @@ class Post extends Model
             ->first();
 
         return $repost?->delete() ?? false;
+    }
+
+    #[Scope]
+    protected function withStats(Builder $query): void
+    {
+        $query->with('profile')
+            ->withCount([
+                'likes', 'reposts', 'replies',
+            ]);
     }
 }

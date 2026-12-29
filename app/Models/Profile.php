@@ -25,6 +25,25 @@ class Profile extends Model
         return $this->hasMany(Post::class, 'profile_id');
     }
 
+    public function publishedPosts(): HasMany
+    {
+        return $this->posts()
+            ->whereNull('parent_id')
+            ->whereNull('repost_of_id');
+    }
+
+    public function replies(): HasMany
+    {
+        return $this->posts()
+            ->whereNotNull('parent_id');
+    }
+
+    public function reposts(): HasMany
+    {
+        return $this->posts()
+            ->whereNotNull('repost_of_id');
+    }
+
     public function topLevelPosts(): HasMany
     {
         return $this->hasMany(Post::class)->whereNull('parent_id');
@@ -77,5 +96,13 @@ class Profile extends Model
     public function unlike(Post $post): bool
     {
         return $this->likes()->where('post_id', $post->id)->delete() > 0;
+    }
+
+    public function timelinePosts(): HasMany
+    {
+        return $this->topLevelPosts()
+            ->withStats()
+            ->with('repostOf', fn($q) => $q->withStats())
+            ->latest();
     }
 }

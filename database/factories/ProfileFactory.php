@@ -18,12 +18,15 @@ class ProfileFactory extends Factory
      */
     public function definition(): array
     {
+        $handle = fake()->unique()->userName();
+
         return [
             'user_id' => User::factory(),
             'display_name' => fake()->name(),
-            'handle' => fake()->unique()->userName(),
+            'handle' => $handle,
             'bio' => fake()->text(),
-            'avatar_url' => fake()->imageUrl(),
+            'avatar_url' => "https://api.dicebear.com/11.x/thumbs/svg?seed={$handle}",
+            'cover_url' => "https://picsum.photos/seed/{$handle}/1400/640",
         ];
     }
 }
