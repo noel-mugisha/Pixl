@@ -23,7 +23,8 @@
         "mockery/mockery": "^1.6",
         "nunomaduro/collision": "^8.6",
         "pestphp/pest": "^5.5",
-        "pestphp/pest-plugin-laravel": "^5.0"
+        "pestphp/pest-plugin-laravel": "^5.0",
+        "rector/rector": "^2.9"
     },
     "autoload": {
         "psr-4": {
@@ -73,8 +74,16 @@
         "pre-package-uninstall": [
             "Illuminate\\Foundation\\ComposerScripts::prePackageUninstall"
         ],
-        "format": "pint",
-        "format:check": "pint --test"
+        "rector": "rector process",
+        "rector:check": "rector process --dry-run",
+
+        "pint": "pint",
+        "pint:check": "pint --test",
+
+        "format": [
+            "@rector",
+            "@pint"
+        ]
     },
     "extra": {
         "laravel": {

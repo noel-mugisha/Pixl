@@ -27,7 +27,7 @@ class DatabaseSeeder extends Seeder
 
         // Allow profiles to follow each other
         foreach ($profiles as $profile) {
-            $toFollow = $profiles->except($profile->id)->random(rand(3, 5));
+            $toFollow = $profiles->except($profile->id)->random(random_int(3, 5));
 
             foreach ($toFollow as $profileToFollow) {
                 $profile->follow($profileToFollow);
@@ -38,7 +38,7 @@ class DatabaseSeeder extends Seeder
         $posts = Post::all();
 
         foreach ($posts as $post) {
-            $likingProfiles = $profiles->random(rand(1, 5));
+            $likingProfiles = $profiles->random(random_int(1, 5));
 
             foreach ($likingProfiles as $likingProfile) {
                 $likingProfile->like($post);
@@ -47,17 +47,17 @@ class DatabaseSeeder extends Seeder
 
         // Create reposts
         foreach ($posts as $post) {
-            $repostingProfiles = $profiles->except($post->profile_id)->random(rand(1, 3));
+            $repostingProfiles = $profiles->except($post->profile_id)->random(random_int(1, 3));
 
             foreach ($repostingProfiles as $repostingProfile) {
-                Post::repost($repostingProfile, $post, rand(0, 1) ? 'Great Post! ' : null);
+                Post::repost($repostingProfile, $post, random_int(0, 1) ? 'Great Post! ' : null);
             }
         }
 
         // Create replies for our posts
         $postsToGiveReplies = $posts->random(10);
         foreach ($postsToGiveReplies as $originalPost) {
-            $replyingProfiles = $profiles->except($originalPost->profile_id)->random(rand(1, 3));
+            $replyingProfiles = $profiles->except($originalPost->profile_id)->random(random_int(1, 3));
 
             foreach ($replyingProfiles as $profile) {
                 Post::reply($profile, $originalPost, fake()->paragraph());

@@ -9,7 +9,7 @@ final class ErrorDebug
     public static function describe(Throwable $e): array
     {
         $root = $e;
-        while ($root->getPrevious() !== null) {
+        while ($root->getPrevious() instanceof Throwable) {
             $root = $root->getPrevious();
         }
 

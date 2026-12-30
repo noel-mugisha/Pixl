@@ -17,7 +17,7 @@ class PostFactory extends Factory
             'profile_id' => Profile::factory(),
             'parent_id' => null,
             'repost_of_id' => null,
-            'content' => $this->faker->paragraph(),
+            'content' => fake()->paragraph(),
         ];
     }
 
@@ -43,7 +43,7 @@ class PostFactory extends Factory
     ): static {
         return $this->state(fn (array $attributes) => [
             'repost_of_id' => $originalPost->getKey(),
-            'content' => $content ?? $this->faker->realText(200),
+            'content' => $content ?? fake()->realText(200),
         ]);
     }
 }

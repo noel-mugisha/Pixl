@@ -7,7 +7,7 @@ use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 
 final class ApiErrorResponse
 {
-    private const RESERVED_PROPERTIES = [
+    private const array RESERVED_PROPERTIES = [
         'timestamp' => true,
         'status' => true,
         'title' => true,
